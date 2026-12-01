@@ -1,30 +1,36 @@
-# 華語學習 - Chinese Learning Game 🇹🇼
+# 華語學習 Chinese Learning Game
 
-A beautiful web application to learn Traditional Chinese (Mandarin) vocabulary through interactive flashcards and quizzes.
+Vocabulary game for Traditional Chinese, built for my Mandarin class at UPTP (it counted for 20% of the final exam). Students practice alone with flashcards and quizzes, or join a live multiplayer battle from their phones, Kahoot style.
 
-## Features
+## Modes
 
-- 🃏 **Flashcards** - Study vocabulary with flip cards
-- 🎮 **Quiz Mode** - Test your knowledge with timed quizzes
-- 📚 **Lesson Selection** - Filter by lesson (7 & 8)
-- ⚡ **Power-ups** - 50/50, Freeze timer, 2x Points, Hints
-- 🎯 **Keyboard Shortcuts** - Use number keys 1-4 for quick answers
-- 🔥 **Streak System** - Build combos for bonus points
+- **Flashcards.** Flip cards with characters, pinyin, part of speech and meaning.
+- **Quiz.** Timed questions with power-ups (50/50, freeze timer, double points, hint), streak bonuses and keys 1 to 4 for quick answers.
+- **Battle.** The host creates a room and shares its code; everyone answers the same 10 questions with 15 seconds each, and a live leaderboard appears after every question.
 
-## Tech Stack
+Content: 72 words from lessons 7 and 8 of the course, loaded from `vocabulary.csv`, so adding a lesson means adding rows.
 
-- Python/Flask
-- HTML/Tailwind CSS
-- Vanilla JavaScript
-- CSV vocabulary data
+## How the battle works
 
-## Run Locally
-
-```bash
-pip install flask
-flask run
+```
+Browser (Socket.IO client)  ⇄  Flask-SocketIO (eventlet)  ──  in-memory rooms
 ```
 
-Visit http://127.0.0.1:5000
+- Rooms live in memory, keyed by a random code. Socket.IO rooms broadcast each question, answer count and leaderboard to every player in it.
+- Background tasks pace the game: a short delay before the leaderboard, then the next question. Guard flags stop duplicate advances when several players answer at the same moment.
+- Deployed on Render's free tier: one eventlet worker (rooms are in process memory) and long polling instead of WebSockets, which that tier handles reliably.
 
-## Made with ❤️ for learning Chinese
+## Run it
+
+```bash
+git clone https://github.com/nicolasvargaszz/learn-chinese-game.git
+cd learn-chinese-game
+pip install -r requirements.txt
+python app.py
+```
+
+For production: `gunicorn -c gunicorn.conf.py app:app` (see `render.yaml`).
+
+## Tech
+
+Python, Flask, Flask-SocketIO, eventlet, gunicorn, JavaScript, Tailwind CSS, Render.

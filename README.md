@@ -12,8 +12,24 @@ Content: 72 words from lessons 7 and 8 of the course, loaded from `vocabulary.cs
 
 ## How the battle works
 
-```
-Browser (Socket.IO client)  ⇄  Flask-SocketIO (eventlet)  ──  in-memory rooms
+```mermaid
+sequenceDiagram
+    participant H as Host phone
+    participant S as Flask-SocketIO server
+    participant P as Player phones
+    H->>S: create_room
+    S-->>H: room code
+    P->>S: join_room(code)
+    S-->>H: lobby_update
+    H->>S: start_battle
+    loop 10 questions, 15 s each
+        S-->>H: new_question
+        S-->>P: new_question
+        P->>S: submit_answer
+        S-->>H: answer_count
+        S-->>P: show_leaderboard
+    end
+    S-->>P: battle_ended
 ```
 
 - Rooms live in memory, keyed by a random code. Socket.IO rooms broadcast each question, answer count and leaderboard to every player in it.
